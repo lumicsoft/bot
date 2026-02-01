@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Crypto Rates - Axion Ai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* General styles for the dark theme */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #0d0d21;
+            color: #e0e0e0;
+        }
+        .market-container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #1a1a38;
+            min-height: 100vh;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Header section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #2d2d5d;
+        }
+        .header .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        .header .profile-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #FFD700;
+            margin-right: 15px;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            object-fit: cover;
+        }
+        .header .user-name {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+        .header-icons {
+            display: flex;
+            gap: 20px;
+        }
+        .icon {
+            font-size: 1.3em;
+            cursor: pointer;
+            color: #FFD700;
+        }
+        
+        /* Main content area */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Coin list tabs - New layout */
+        .overview-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            padding: 10px 0;
+            justify-content: center;
+        }
+        .tab-item {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 5px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #2a2a47;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .tab-item.active {
+            background: linear-gradient(45deg, #FFC000, #ff5722);
+            color: #1a1a2e;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            transform: translateY(-5px);
+        }
+        .coin-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        
+        /* Exchange list styles */
+        .exchange-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .exchange-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2a2a47;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid #4d4d6f;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+        .exchange-item:hover {
+            transform: translateY(-3px);
+            border-color: #FFD700;
+        }
+        .exchange-name-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .exchange-icon {
+            font-size: 1.5em;
+        }
+        .exchange-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .exchange-price-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00ff00;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+        .exchange-price {
+            font-size: 1em;
+            font-weight: 700;
+            color: #FFD700;
+            text-align: right;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        /* Navigation bar styles */
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: #1a1a38;
+            border-top: 1px solid #2d2d5d;
+            padding: 10px 0;
+            width: 100%;
+            position: sticky;
+            bottom: 0;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #888;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .nav-item.active {
+            color: #FFD700;
+        }
+        .nav-item .nav-text {
+            margin-top: 5px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #2a2a47;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 400px;
+            transform: scale(0.9);
+            animation: pop-up 0.3s forwards ease-out;
+            border: 1px solid #4d4d6f;
+        }
+        @keyframes pop-up {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background-color: #1a1a38;
+            border-radius: 10px;
+            padding: 5px;
+        }
+        .modal-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            color: #888;
+        }
+        .modal-tab.active {
+            background-color: #FFD700;
+            color: #1a1a2e;
+        }
+        
+        .modal-header {
+            text-align: center;
+        }
+        .modal-header h2 {
+            margin: 0 0 5px;
+            color: #FFD700;
+            font-size: 1.5em;
+        }
+        .modal-header p {
+            font-size: 0.9em;
+            color: #ccc;
+            margin: 0;
+        }
+        .wallet-balance {
+            font-size: 1em;
+            font-weight: 500;
+            color: #00ff00;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .modal-form {
+            padding: 10px 0;
+            display: none;
+        }
+        .modal-form.active {
+            display: block;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #1a1a38;
+            color: #fff;
+            font-size: 1.1em;
+            font-family: 'Roboto Mono', monospace;
+            box-sizing: border-box;
+        }
+        .result-text {
+            font-size: 0.9em;
+            color: #ccc;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .submit-button.buy {
+            background: linear-gradient(45deg, #00C853, #69F0AE);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 200, 83, 0.3);
+        }
+        .submit-button.sell {
+            background: linear-gradient(45deg, #FF1744, #FF8A80);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(255, 23, 68, 0.3);
+        }
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Alert Pop-up */
+        .alert-popup {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1002;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #fff;
+            background-color: #4CAF50; /* Green for success */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: slide-down 0.5s ease-out forwards;
+        }
+        .alert-popup.error {
+            background-color: #F44336; /* Red for error */
+        }
+        @keyframes slide-down {
+            from { top: -50px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        /* Transaction History Section */
+        .transaction-history {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #2a2a47;
+            border-radius: 15px;
+        }
+        .transaction-history h3 {
+            margin: 0 0 15px;
+            text-align: center;
+            color: #FFD700;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            background-color: #1a1a38;
+            font-size: 0.9em;
+        }
+        .history-item.buy {
+            border-left: 4px solid #00C853;
+        }
+        .history-item.sell {
+            border-left: 4px solid #FF1744;
+        }
+        .history-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .history-type {
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .history-details {
+            font-size: 0.9em;
+            color: #aaa;
+        }
+        .history-amount {
+            font-weight: 700;
+            color: #fff;
+            text-align: right;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="market-container">
+        <div class="header">
+            <div class="user-profile">
+                <img src="https://picsum.photos/45/45?random=1" alt="User" class="profile-pic">
+                <div class="user-info">
+                    <span class="user-name">Trader</span>
+                </div>
+            </div>
+            <div class="header-icons">
+                <i class="icon fa-solid fa-envelope"></i>
+                <i class="icon fa-solid fa-bell"></i>
+                <i class="icon fa-solid fa-gear"></i>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="overview-tabs" id="chart-tabs">
+                <div class="tab-item active" data-coin-id="bitcoin">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/1/small/bitcoin.png" alt="Bitcoin">
+                    <span>Bitcoin</span>
+                </div>
+                <div class="tab-item" data-coin-id="ethereum">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/279/small/ethereum.png" alt="Ethereum">
+                    <span>Ethereum</span>
+                </div>
+                <div class="tab-item" data-coin-id="solana">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/4128/small/solana.png" alt="Solana">
+                    <span>Solana</span>
+                </div>
+                <div class="tab-item" data-coin-id="xrp">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/447/small/xrp.png" alt="XRP">
+                    <span>XRP</span>
+                </div>
+                <div class="tab-item" data-coin-id="binancecoin">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/825/small/binance-coin-logo.png" alt="BNB">
+                    <span>BNB</span>
+                </div>
+                <div class="tab-item" data-coin-id="dogecoin">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/5/small/dogecoin.png" alt="Dogecoin">
+                    <span>Dogecoin</span>
+                </div>
+                <div class="tab-item" data-coin-id="tron">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/109/small/tron.png" alt="Tron">
+                    <span>Tron</span>
+                </div>
+                <div class="tab-item" data-coin-id="cardano">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/975/small/cardano.png" alt="Cardano">
+                    <span>Cardano</span>
+                </div>
+                <div class="tab-item" data-coin-id="chainlink">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/877/small/chainlink.png" alt="Chainlink">
+                    <span>Chainlink</span>
+                </div>
+                <div class="tab-item" data-coin-id="stellar">
+                    <img class="coin-icon" src="https://assets.coingecko.com/coins/images/100/small/stellar.png" alt="Stellar">
+                    <span>Stellar</span>
+                </div>
+            </div>
+            
+            <div class="exchange-list" id="exchange-list-container">
+                <h3>Live Prices on Different Exchanges</h3>
+                <p>Loading live data...</p>
+            </div>
+
+            <div class="transaction-history">
+                <h3>Transaction History</h3>
+                <div class="history-list" id="history-list">
+                    <p style="text-align:center; color:#aaa;">No transactions yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-bar">
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-house"></i>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <i class="fa-solid fa-chart-line"></i>
+                <span class="nav-text">Market</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-chart-simple"></i>
+                <span class="nav-text">Trader</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <span class="nav-text">Earn</span>
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-wallet"></i>
+                <span class="nav-text">Assets</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-tabs">
+                <div class="modal-tab active" data-tab="buy-form">BUY</div>
+                <div class="modal-tab" data-tab="sell-form">SELL</div>
+            </div>
+
+            <div class="modal-header">
+                <h2 id="modalCoinName"></h2>
+                <p id="modalExchangeName"></p>
+            </div>
+
+            <div id="buy-form" class="modal-form active">
+                <p class="wallet-balance">USD Balance: <span id="usdBalance">$10,000.00</span></p>
+                <div class="input-group">
+                    <label for="buy-amount-usd">Amount (in USD)</label>
+                    <input type="number" id="buy-amount-usd" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <p class="result-text">You will get: <span id="buy-result">0.000000</span> <span id="buy-coin-symbol"></span></p>
+                <button class="submit-button buy">SUBMIT BUY</button>
+            </div>
+
+            <div id="sell-form" class="modal-form">
+                <p class="wallet-balance">Balance: <span id="sell-coin-balance">0.000000</span> <span id="sell-coin-symbol-balance">BTC</span></p>
+                <div class="input-group">
+                    <label for="sell-amount-coin">Amount (in Coin)</label>
+                    <input type="number" id="sell-amount-coin" placeholder="0.00" min="0" step="0.000001">
+                </div>
+                <p class="result-text">You will get: $<span id="sell-result">0.00</span></p>
+                <button class="submit-button sell">SUBMIT SELL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertPopup" class="alert-popup"></div>
+
+    <script>
+        const API_URL = 'https://api.coingecko.com/api/v3/';
+        
+        const CACHE_LIFETIME = 60; 
+        
+        let currentCoin = 'bitcoin';
+        let refreshIntervalId;
+        const REFRESH_RATE = 15000; 
+        let modalState = { coinId: null, price: null, exchangeName: null };
+
+        // Fake wallet balances for demonstration
+        let wallet = JSON.parse(localStorage.getItem('wallet_balances')) || {
+            'usd': 10000,
+            'bitcoin': 0.05,
+            'ethereum': 1.5,
+            'solana': 100,
+            'xrp': 5000,
+            'binancecoin': 50,
+            'dogecoin': 10000,
+            'tron': 20000,
+            'cardano': 5000,
+            'chainlink': 150,
+            'stellar': 2500
+        };
+
+        let transactionHistory = JSON.parse(localStorage.getItem('transaction_history')) || [];
+
+        const FIXED_EXCHANGES = [
+            'binance',
+            'coinbase',
+            'kraken',
+            'bybit',
+            'kucoin'
+        ];
+        
+        const EXCHANGE_ICONS = {
+            'binance': '🔶',
+            'coinbase': '🔷',
+            'kraken': '🐙',
+            'bybit': '⭐',
+            'kucoin': '🌐'
+        };
+
+        const COIN_NAMES = {
+            'bitcoin': 'Bitcoin',
+            'ethereum': 'Ethereum',
+            'solana': 'Solana',
+            'xrp': 'XRP',
+            'binancecoin': 'Binance Coin',
+            'dogecoin': 'Dogecoin',
+            'tron': 'Tron',
+            'cardano': 'Cardano',
+            'chainlink': 'Chainlink',
+            'stellar': 'Stellar'
+        };
+        
+        const COIN_SYMBOLS = {
+            'bitcoin': 'BTC',
+            'ethereum': 'ETH',
+            'solana': 'SOL',
+            'xrp': 'XRP',
+            'binancecoin': 'BNB',
+            'dogecoin': 'DOGE',
+            'tron': 'TRX',
+            'cardano': 'ADA',
+            'chainlink': 'LINK',
+            'stellar': 'XLM'
+        };
+
+        function updateUI() {
+            document.getElementById('usdBalance').textContent = `$${wallet.usd.toFixed(2)}`;
+            const coinBalance = wallet[modalState.coinId] || 0;
+            document.getElementById('sell-coin-balance').textContent = coinBalance.toFixed(6);
+            
+            // Re-render transaction history
+            renderHistory();
+        }
+
+        function createExchangeItem(exchangeName, price, coinId) {
+            let priceString = 'N/A';
+            if (price !== 'N/A') {
+                priceString = parseFloat(price).toFixed(4);
+            }
+
+            const icon = EXCHANGE_ICONS[exchangeName.toLowerCase()] || '📊';
+            const isBinance = exchangeName.toLowerCase().includes('binance');
+            const className = isBinance ? 'exchange-item binance' : 'exchange-item';
+
+            return `
+                <div class="${className}" data-exchange-name="${exchangeName}" data-price="${priceString}" data-coin-id="${coinId}">
+                    <div class="exchange-name-group">
+                        <span class="exchange-icon">${icon}</span>
+                        <span class="exchange-name">${exchangeName}</span>
+                    </div>
+                    <div class="exchange-price-group">
+                        <span class="live-dot"></span>
+                        <span class="exchange-price">
+                            $ ${priceString}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExchangeList(data, container, coinId) {
+            container.innerHTML = '<h3>Live Prices on Different Exchanges</h3>';
+            if (data && data.length > 0) {
+                data.forEach(exchange => {
+                    container.innerHTML += createExchangeItem(exchange.name, exchange.price, coinId);
+                });
+            } else {
+                container.innerHTML += '<p>No data found for this coin.</p>';
+            }
+        }
+
+        async function fetchExchangeData(coinId) {
+            const exchangeListContainer = document.getElementById('exchange-list-container');
+            const now = new Date().getTime();
+            const localStorageKey = `crypto_data_${coinId}`;
+
+            const storedData = localStorage.getItem(localStorageKey);
+            if (storedData) {
+                const parsedData = JSON.parse(storedData);
+                if ((now - parsedData.timestamp) / 1000 < CACHE_LIFETIME) {
+                    console.log('Using cached data for', coinId);
+                    renderExchangeList(parsedData.data, exchangeListContainer, coinId);
+                    return;
+                }
+            }
+
+            exchangeListContainer.innerHTML = '<h3>Live Prices on Different Exchanges</h3><p>Loading...</p>';
+            
+            try {
+                const tickersResponse = await fetch(`${API_URL}coins/${coinId}/tickers`);
+                
+                if (!tickersResponse.ok) {
+                    throw new Error(`HTTP error! status: ${tickersResponse.status}`);
+                }
+
+                const tickersData = await tickersResponse.json();
+                
+                const foundRates = {};
+                for (const ticker of tickersData.tickers) {
+                    const marketName = ticker.market.name.toLowerCase();
+                    const target = ticker.target;
+                    const price = ticker.last;
+
+                    if (price) {
+                        for (const fixedName of FIXED_EXCHANGES) {
+                            if (marketName.includes(fixedName)) {
+                                if (target === 'USDT' || target === 'USD') {
+                                    if (!foundRates[fixedName]) {
+                                        foundRates[fixedName] = { price: price, currency: target };
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                let finalExchangeList = FIXED_EXCHANGES.map(fixedName => {
+                    const foundData = foundRates[fixedName] || { price: 'N/A', currency: 'N/A' };
+                    const capitalizedName = fixedName.charAt(0).toUpperCase() + fixedName.slice(1);
+                    return {
+                        name: capitalizedName,
+                        price: foundData.price,
+                        currency: foundData.currency
+                    };
+                });
+                
+                localStorage.setItem(localStorageKey, JSON.stringify({
+                    data: finalExchangeList,
+                    timestamp: now
+                }));
+                
+                renderExchangeList(finalExchangeList, exchangeListContainer, coinId);
+
+            } catch (error) {
+                console.error('Failed to fetch data from CoinGecko:', error);
+                
+                const oldData = localStorage.getItem(localStorageKey);
+                if (oldData) {
+                    console.log('Loading old data from local storage as fallback.');
+                    const parsedData = JSON.parse(oldData);
+                    renderExchangeList(parsedData.data, exchangeListContainer, coinId);
+                } else {
+                    console.log('No data found in local storage.');
+                    exchangeListContainer.innerHTML = '<h3>Live Prices on Different Exchanges</h3><p>Error loading data. Please check your internet connection.</p>';
+                }
+            }
+        }
+
+        function startRefreshInterval(coinId) {
+            if (refreshIntervalId) {
+                clearInterval(refreshIntervalId);
+            }
+            fetchExchangeData(coinId);
+            refreshIntervalId = setInterval(() => fetchExchangeData(coinId), REFRESH_RATE);
+        }
+
+        function showPopup(message, isError = false) {
+            const popup = document.getElementById('alertPopup');
+            popup.textContent = message;
+            popup.className = 'alert-popup'; // Reset classes
+            if (isError) {
+                popup.classList.add('error');
+            }
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 3000);
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            if (transactionHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align:center; color:#aaa;">No transactions yet.</p>';
+                return;
+            }
+
+            historyList.innerHTML = '';
+            transactionHistory.slice().reverse().forEach(item => { // Show newest first
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${item.type}`;
+                historyItem.innerHTML = `
+                    <div class="history-info">
+                        <span class="history-type">${item.type.toUpperCase()} ${COIN_NAMES[item.coinId]} (${COIN_SYMBOLS[item.coinId]})</span>
+                        <span class="history-details">@ $${item.price.toFixed(4)} on ${item.exchangeName}</span>
+                    </div>
+                    <div class="history-amount">
+                        ${item.type === 'buy' ? '+' : '-'} ${item.coinAmount.toFixed(6)} ${COIN_SYMBOLS[item.coinId]}
+                        <br>
+                        ${item.type === 'sell' ? '+' : '-'} $${item.usdAmount.toFixed(2)}
+                    </div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // Event listeners
+        document.getElementById('chart-tabs').addEventListener('click', (e) => {
+            let target = e.target;
+            while (target && !target.classList.contains('tab-item')) {
+                target = target.parentElement;
+            }
+            if (target) {
+                document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+                target.classList.add('active');
+                currentCoin = target.dataset.coinId;
+                startRefreshInterval(currentCoin);
+            }
+        });
+
+        document.getElementById('exchange-list-container').addEventListener('click', (e) => {
+            let target = e.target;
+            while (target && !target.classList.contains('exchange-item')) {
+                target = target.parentElement;
+            }
+            if (target) {
+                modalState.exchangeName = target.dataset.exchangeName;
+                modalState.price = parseFloat(target.dataset.price);
+                modalState.coinId = target.dataset.coinId;
+                
+                document.getElementById('modalCoinName').textContent = COIN_NAMES[modalState.coinId];
+                document.getElementById('modalExchangeName').textContent = modalState.exchangeName;
+                document.getElementById('buy-coin-symbol').textContent = COIN_NAMES[modalState.coinId];
+                document.getElementById('sell-coin-symbol-balance').textContent = COIN_SYMBOLS[modalState.coinId];
+                
+                updateUI(); // Update balances
+                
+                // Clear and set up input event listeners
+                const buyAmountInput = document.getElementById('buy-amount-usd');
+                buyAmountInput.value = '';
+                document.getElementById('buy-result').textContent = '0.000000';
+                buyAmountInput.oninput = () => {
+                    const amountUSD = parseFloat(buyAmountInput.value);
+                    if (!isNaN(amountUSD) && amountUSD > 0 && modalState.price > 0) {
+                        const coinAmount = amountUSD / modalState.price;
+                        document.getElementById('buy-result').textContent = coinAmount.toFixed(6);
+                    } else {
+                        document.getElementById('buy-result').textContent = '0.000000';
+                    }
+                };
+
+                const sellAmountInput = document.getElementById('sell-amount-coin');
+                sellAmountInput.value = '';
+                document.getElementById('sell-result').textContent = '0.00';
+                sellAmountInput.oninput = () => {
+                    const amountCoin = parseFloat(sellAmountInput.value);
+                    if (!isNaN(amountCoin) && amountCoin > 0 && modalState.price > 0) {
+                        const usdAmount = amountCoin * modalState.price;
+                        document.getElementById('sell-result').textContent = usdAmount.toFixed(2);
+                    } else {
+                        document.getElementById('sell-result').textContent = '0.00';
+                    }
+                };
+                
+                document.getElementById('tradeModal').style.display = 'flex';
+            }
+        });
+
+        document.querySelectorAll('.modal-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+
+                document.querySelectorAll('.modal-form').forEach(form => form.classList.remove('active'));
+                const formId = e.target.dataset.tab;
+                document.getElementById(formId).classList.add('active');
+            });
+        });
+
+        document.querySelector('.submit-button.buy').addEventListener('click', () => {
+            const amountUSD = parseFloat(document.getElementById('buy-amount-usd').value);
+            const coinAmount = amountUSD / modalState.price;
+
+            if (isNaN(amountUSD) || amountUSD <= 0) {
+                showPopup('Please enter a valid amount.', true);
+                return;
+            }
+
+            if (wallet.usd < amountUSD) {
+                showPopup('Insufficient USD balance.', true);
+            } else {
+                wallet.usd = wallet.usd - amountUSD;
+                wallet[modalState.coinId] = (wallet[modalState.coinId] || 0) + coinAmount;
+                transactionHistory.push({
+                    type: 'buy',
+                    coinId: modalState.coinId,
+                    coinAmount: coinAmount,
+                    usdAmount: amountUSD,
+                    price: modalState.price,
+                    exchangeName: modalState.exchangeName,
+                    date: new Date().toLocaleString()
+                });
+                localStorage.setItem('wallet_balances', JSON.stringify(wallet));
+                localStorage.setItem('transaction_history', JSON.stringify(transactionHistory));
+                updateUI();
+                showPopup(`Successfully bought ${coinAmount.toFixed(6)} ${COIN_SYMBOLS[modalState.coinId]}!`);
+                document.getElementById('tradeModal').style.display = 'none';
+            }
+        });
+
+        document.querySelector('.submit-button.sell').addEventListener('click', () => {
+            const amountCoin = parseFloat(document.getElementById('sell-amount-coin').value);
+            const usdAmount = amountCoin * modalState.price;
+
+            if (isNaN(amountCoin) || amountCoin <= 0) {
+                showPopup('Please enter a valid amount.', true);
+                return;
+            }
+
+            if ((wallet[modalState.coinId] || 0) < amountCoin) {
+                showPopup(`Insufficient ${COIN_NAMES[modalState.coinId]} balance.`, true);
+            } else {
+                wallet[modalState.coinId] = wallet[modalState.coinId] - amountCoin;
+                wallet.usd = wallet.usd + usdAmount;
+                transactionHistory.push({
+                    type: 'sell',
+                    coinId: modalState.coinId,
+                    coinAmount: amountCoin,
+                    usdAmount: usdAmount,
+                    price: modalState.price,
+                    exchangeName: modalState.exchangeName,
+                    date: new Date().toLocaleString()
+                });
+                localStorage.setItem('wallet_balances', JSON.stringify(wallet));
+                localStorage.setItem('transaction_history', JSON.stringify(transactionHistory));
+                updateUI();
+                showPopup(`Successfully sold ${amountCoin.toFixed(6)} ${COIN_SYMBOLS[modalState.coinId]}!`);
+                document.getElementById('tradeModal').style.display = 'none';
+            }
+        });
+        
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('tradeModal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startRefreshInterval(currentCoin);
+            updateUI(); // Initial render of balances and history
+        });
+    </script>
+</body>
+</html>
